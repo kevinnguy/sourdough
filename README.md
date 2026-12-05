@@ -22,11 +22,12 @@ Three files, following Exact's "write the web, ship the platform" model:
 
 ### How the math works
 
-`gramOf(pct, total) = round(pct / 100 * total * 10) / 10` — one decimal place.
+`gramOf(pct, total)` and `pctOf(gram, total)` are declared at `app/contract/app.contract:9–10`, one decimal place each:
 
-`pctOf(gram, total) = round(gram / total * 100 * 10) / 10` — one decimal place.
-
-Each ingredient holds its own percent and gram text. `commit*` actions parse, validate (`>= 0`), and write both representations together using a `let` binding so the just-assigned value is read correctly (writes land at action end in Exact).
+```
+gramOf(pct, total) = round(pct / 100 * total * 10) / 10
+pctOf(gram, total) = round(gram / total * 100 * 10) / 10
+```
 
 ### Platforms
 

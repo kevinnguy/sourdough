@@ -1,24 +1,36 @@
 {
-  "name": "sourdough",
-  "displayName": "sourdough",
-  "expo": {
-    "name": "sourdough",
-    "slug": "sourdough",
-    "version": "1.0.0",
-    "platforms": [
-      "ios",
-      "android",
-      "web"
-    ],
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+  "host": {
+    "web": {},
     "ios": {
-      "bundleIdentifier": "io.teamflag.sourdough"
+      "minimumOS": "17.0",
+      "deviceFamily": [
+        "iphone",
+        "ipad"
+      ]
     },
-    "android": {
-      "package": "io.teamflag.sourdough"
-    },
-    "entryPoint": "node_modules/expo/AppEntry.js"
+    "macos": {
+      "minimumOS": "14.0",
+      "window": {
+        "width": 900,
+        "height": 700
+      }
+    }
+  },
+  "deploy": {
+    "store": {
+      "web": "0",
+      "ios": "0",
+      "macos": "0"
+    }
+  },
+  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "name": "Sourdough",
+  "short_name": "Sourdough",
+  "id": "io.teamflag.sourdough",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "io.teamflag.sourdough",
+    "name": "Sourdough"
   }
 }

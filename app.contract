@@ -1,0 +1,174 @@
+// Sourdough: a baker's percentage calculator. Total flour is 100%; every other
+// ingredient is a percent of it. Change the total flour and every gram rescales;
+// change an ingredient's percent or gram and the other converts. Values are
+// remembered across launches. No colour is written: surfaces and text are the
+// platform's, so dark mode comes free.
+
+fn gramOf(pct: number, total: number): number = round(pct / 100 * total * 10) / 10
+fn pctOf(gram: number, total: number): number = round(gram / total * 100 * 10) / 10
+
+routes nav
+  home "/"
+
+component Sourdough
+  state totalGram = 400 persist
+  state totalText = "400" persist
+  state wwPct = 15 persist
+  state wwPctText = "15" persist
+  state wwGramText = "60" persist
+  state waterPct = 75 persist
+  state waterPctText = "75" persist
+  state waterGramText = "300" persist
+  state starterPct = 15 persist
+  state starterPctText = "15" persist
+  state starterGramText = "60" persist
+  state saltPct = 3 persist
+  state saltPctText = "3" persist
+  state saltGramText = "12" persist
+
+  // Changing total flour rescales every ingredient gram from its held percent.
+  action setTotal(g: number)
+    totalGram = g
+    totalText = `${g}`
+    wwGramText = `${gramOf(wwPct, g)}`
+    waterGramText = `${gramOf(waterPct, g)}`
+    starterGramText = `${gramOf(starterPct, g)}`
+    saltGramText = `${gramOf(saltPct, g)}`
+
+  action commitTotal(v: string)
+    let g = match parseNumber(v) { case some(n) => n, case none => totalGram }
+    if g >= 0
+      totalGram = g
+      totalText = `${g}`
+      wwGramText = `${gramOf(wwPct, g)}`
+      waterGramText = `${gramOf(waterPct, g)}`
+      starterGramText = `${gramOf(starterPct, g)}`
+      saltGramText = `${gramOf(saltPct, g)}`
+    else
+      totalText = `${totalGram}`
+
+  action editTotalText(v: string)
+    totalText = v
+
+  action commitWwPct(v: string)
+    let p = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if p >= 0
+      wwPct = p
+      wwPctText = `${p}`
+      wwGramText = `${gramOf(p, totalGram)}`
+    else
+      wwPctText = `${wwPct}`
+  action commitWwGram(v: string)
+    let g = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if g >= 0
+      let next = pctOf(g, totalGram)
+      wwPct = next
+      wwPctText = `${next}`
+      wwGramText = `${g}`
+    else
+      wwGramText = `${gramOf(wwPct, totalGram)}`
+  action editWwPctText(v: string)
+    wwPctText = v
+  action editWwGramText(v: string)
+    wwGramText = v
+
+  action commitWaterPct(v: string)
+    let p = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if p >= 0
+      waterPct = p
+      waterPctText = `${p}`
+      waterGramText = `${gramOf(p, totalGram)}`
+    else
+      waterPctText = `${waterPct}`
+  action commitWaterGram(v: string)
+    let g = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if g >= 0
+      let next = pctOf(g, totalGram)
+      waterPct = next
+      waterPctText = `${next}`
+      waterGramText = `${g}`
+    else
+      waterGramText = `${gramOf(waterPct, totalGram)}`
+  action editWaterPctText(v: string)
+    waterPctText = v
+  action editWaterGramText(v: string)
+    waterGramText = v
+
+  action commitStarterPct(v: string)
+    let p = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if p >= 0
+      starterPct = p
+      starterPctText = `${p}`
+      starterGramText = `${gramOf(p, totalGram)}`
+    else
+      starterPctText = `${starterPct}`
+  action commitStarterGram(v: string)
+    let g = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if g >= 0
+      let next = pctOf(g, totalGram)
+      starterPct = next
+      starterPctText = `${next}`
+      starterGramText = `${g}`
+    else
+      starterGramText = `${gramOf(starterPct, totalGram)}`
+  action editStarterPctText(v: string)
+    starterPctText = v
+  action editStarterGramText(v: string)
+    starterGramText = v
+
+  action commitSaltPct(v: string)
+    let p = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if p >= 0
+      saltPct = p
+      saltPctText = `${p}`
+      saltGramText = `${gramOf(p, totalGram)}`
+    else
+      saltPctText = `${saltPct}`
+  action commitSaltGram(v: string)
+    let g = match parseNumber(v) { case some(n) => n, case none => -1 }
+    if g >= 0
+      let next = pctOf(g, totalGram)
+      saltPct = next
+      saltPctText = `${next}`
+      saltGramText = `${g}`
+    else
+      saltGramText = `${gramOf(saltPct, totalGram)}`
+  action editSaltPctText(v: string)
+    saltPctText = v
+  action editSaltGramText(v: string)
+    saltGramText = v
+
+  view
+    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%"
+      for e in stack(nav) key=e.id
+        if e.name == "home"
+          column navigationKey=`${e.id}` navigationScroll="content" position="absolute" inset=0
+            header display="flex" align-items="center" padding="8px 16px"
+              text "Sourdough" role="heading" aria-level=1 flex=1
+            scroll id="content" flex=1 min-height=0 padding=16
+              section
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "Total flour" role="heading" aria-level=2 flex-basis="8rem" flex=1
+                  input value=totalText input=editTotalText change=commitTotal inputmode="decimal" placeholder="g" aria-label="Total flour grams" testId="total-gram" flex=1 min-width=0 text-align="end" flex-basis="7rem"
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "100%" font="-exact-footnote" color="-exact-secondary-label" flex-basis="8rem" flex=1
+                  input type="range" min=0 max=1500 step=10 value=totalGram input=setTotal testId="total-slider" aria-label="Total flour grams" flex=1 min-width=0 flex-basis="14rem" min-height="24px"
+              section
+                header display="flex" flex-wrap="wrap" gap=8 align-items="center"
+                  text "Ingredients" role="heading" aria-level=2 flex=1
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "Whole wheat flour" flex-basis="8rem" flex=1
+                  input value=wwPctText input=editWwPctText change=commitWwPct inputmode="decimal" placeholder="%" aria-label="Whole wheat flour percent" testId="ww-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                  input value=wwGramText input=editWwGramText change=commitWwGram inputmode="decimal" placeholder="g" aria-label="Whole wheat flour grams" testId="ww-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "Water" flex-basis="8rem" flex=1
+                  input value=waterPctText input=editWaterPctText change=commitWaterPct inputmode="decimal" placeholder="%" aria-label="Water percent" testId="water-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                  input value=waterGramText input=editWaterGramText change=commitWaterGram inputmode="decimal" placeholder="g" aria-label="Water grams" testId="water-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "Starter" flex-basis="8rem" flex=1
+                  input value=starterPctText input=editStarterPctText change=commitStarterPct inputmode="decimal" placeholder="%" aria-label="Starter percent" testId="starter-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                  input value=starterGramText input=editStarterGramText change=commitStarterGram inputmode="decimal" placeholder="g" aria-label="Starter grams" testId="starter-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                row flex-wrap="wrap" gap=8 align-items="center"
+                  text "Salt" flex-basis="8rem" flex=1
+                  input value=saltPctText input=editSaltPctText change=commitSaltPct inputmode="decimal" placeholder="%" aria-label="Salt percent" testId="salt-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+                  input value=saltGramText input=editSaltGramText change=commitSaltGram inputmode="decimal" placeholder="g" aria-label="Salt grams" testId="salt-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"

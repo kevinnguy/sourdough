@@ -1,8 +1,10 @@
+use SummaryCard from "exact:content"
+
 // Sourdough: a baker's percentage calculator. Total flour is 100%; every other
 // ingredient is a percent of it. Change the total flour and every gram rescales;
 // change an ingredient's percent or gram and the other converts. Values are
-// remembered across launches. No colour is written: surfaces and text are the
-// platform's, so dark mode comes free.
+// remembered across launches. Layout and names are CSS; colours, surfaces and
+// type are left to the platform, so dark mode comes free.
 
 fn gramOf(pct: number, total: number): number = round(pct / 100 * total * 10) / 10
 fn pctOf(gram: number, total: number): number = round(gram / total * 100 * 10) / 10
@@ -146,29 +148,31 @@ component Sourdough
             header display="flex" align-items="center" padding="8px 16px"
               text "Sourdough" role="heading" aria-level=1 flex=1
             scroll id="content" flex=1 min-height=0 padding=16
-              section
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "Total flour" role="heading" aria-level=2 flex-basis="8rem" flex=1
-                  input value=totalText input=editTotalText change=commitTotal inputmode="decimal" placeholder="g" aria-label="Total flour grams" testId="total-gram" flex=1 min-width=0 text-align="end" flex-basis="7rem"
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "100%" font="-exact-footnote" color="-exact-secondary-label" flex-basis="8rem" flex=1
-                  input type="range" min=0 max=1500 step=10 value=totalGram input=setTotal testId="total-slider" aria-label="Total flour grams" flex=1 min-width=0 flex-basis="14rem" min-height="24px"
-              section
-                header display="flex" flex-wrap="wrap" gap=8 align-items="center"
-                  text "Ingredients" role="heading" aria-level=2 flex=1
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "Whole wheat flour" flex-basis="8rem" flex=1
-                  input value=wwPctText input=editWwPctText change=commitWwPct inputmode="decimal" placeholder="%" aria-label="Whole wheat flour percent" testId="ww-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                  input value=wwGramText input=editWwGramText change=commitWwGram inputmode="decimal" placeholder="g" aria-label="Whole wheat flour grams" testId="ww-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "Water" flex-basis="8rem" flex=1
-                  input value=waterPctText input=editWaterPctText change=commitWaterPct inputmode="decimal" placeholder="%" aria-label="Water percent" testId="water-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                  input value=waterGramText input=editWaterGramText change=commitWaterGram inputmode="decimal" placeholder="g" aria-label="Water grams" testId="water-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "Starter" flex-basis="8rem" flex=1
-                  input value=starterPctText input=editStarterPctText change=commitStarterPct inputmode="decimal" placeholder="%" aria-label="Starter percent" testId="starter-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                  input value=starterGramText input=editStarterGramText change=commitStarterGram inputmode="decimal" placeholder="g" aria-label="Starter grams" testId="starter-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                row flex-wrap="wrap" gap=8 align-items="center"
-                  text "Salt" flex-basis="8rem" flex=1
-                  input value=saltPctText input=editSaltPctText change=commitSaltPct inputmode="decimal" placeholder="%" aria-label="Salt percent" testId="salt-pct" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-                  input value=saltGramText input=editSaltGramText change=commitSaltGram inputmode="decimal" placeholder="g" aria-label="Salt grams" testId="salt-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+              // Focal card: total flour is the base (100%), everything else derives from it.
+              section display="flex" flex-direction="column" background-color="-exact-secondary-background" border-radius=16 padding=20 gap=12
+                SummaryCard(label="Total flour", value=`${totalText}g`, detail="100% — flour base", progress=some(min(1, totalGram / 1000)), symbol=some("symbol:chart"))
+                row gap=8 align-items="center"
+                  input type="range" min=0 max=1500 step=10 value=totalGram input=setTotal testId="total-slider" aria-label="Total flour grams" flex=1 min-width=0
+                row gap=8 align-items="center"
+                  input value=totalText input=editTotalText change=commitTotal inputmode="decimal" placeholder="g" testId="total-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
+              // Ingredients: each is a percent of total flour, shown beside its gram weight.
+              list appearance="auto" listStyle="inset-grouped" gap=8
+                section
+                  header
+                    text "Ingredients" role="heading" aria-level=2
+                  row gap=12 align-items="center" padding="12px 16px"
+                    text "Whole wheat flour" flex=1 min-width=0
+                    input value=wwPctText input=editWwPctText change=commitWwPct inputmode="decimal" placeholder="%" testId="ww-pct" flex-basis="5rem" min-width=0 text-align="end"
+                    input value=wwGramText input=editWwGramText change=commitWwGram inputmode="decimal" placeholder="g" testId="ww-gram" flex-basis="5rem" min-width=0 text-align="end"
+                  row gap=12 align-items="center" padding="12px 16px"
+                    text "Water" flex=1 min-width=0
+                    input value=waterPctText input=editWaterPctText change=commitWaterPct inputmode="decimal" placeholder="%" testId="water-pct" flex-basis="5rem" min-width=0 text-align="end"
+                    input value=waterGramText input=editWaterGramText change=commitWaterGram inputmode="decimal" placeholder="g" testId="water-gram" flex-basis="5rem" min-width=0 text-align="end"
+                  row gap=12 align-items="center" padding="12px 16px"
+                    text "Starter" flex=1 min-width=0
+                    input value=starterPctText input=editStarterPctText change=commitStarterPct inputmode="decimal" placeholder="%" testId="starter-pct" flex-basis="5rem" min-width=0 text-align="end"
+                    input value=starterGramText input=editStarterGramText change=commitStarterGram inputmode="decimal" placeholder="g" testId="starter-gram" flex-basis="5rem" min-width=0 text-align="end"
+                  row gap=12 align-items="center" padding="12px 16px"
+                    text "Salt" flex=1 min-width=0
+                    input value=saltPctText input=editSaltPctText change=commitSaltPct inputmode="decimal" placeholder="%" testId="salt-pct" flex-basis="5rem" min-width=0 text-align="end"
+                    input value=saltGramText input=editSaltGramText change=commitSaltGram inputmode="decimal" placeholder="g" testId="salt-gram" flex-basis="5rem" min-width=0 text-align="end"

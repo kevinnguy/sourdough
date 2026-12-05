@@ -16,7 +16,7 @@ Three files, following Exact's "write the web, ship the platform" model:
 
 | File | Role |
 |---|---|
-| `app.contract` | The view: CSS layout, HTML-ish names (`main`, `header`, `scroll`, `section`, `row`, `text`, `input`), platform roles (`aria-label`, `role="heading"`). No colours are written — surfaces and text come from the host, so dark mode is free. Declares `fn gramOf` / `fn pctOf`, persisted `state`, and the `commit*` / `edit*` actions that convert between percent and grams. |
+| `app.contract` | The view **and** the baker-ratio logic. Declares `fn gramOf` / `fn pctOf` (lines 9–10), all persisted `state` for each ingredient's percent and gram text (lines 14–27), and the `setTotal` / `commit*` / `edit*` actions (lines 30–139) that convert between percent and grams, rescale every ingredient when total flour changes, and keep the last valid value on invalid input. CSS layout and HTML-ish names (`main`, `header`, `scroll`, `section`, `row`, `text`, `input`), platform roles (`aria-label`, `role="heading"`). No colours are written — surfaces and text come from the host, so dark mode is free. |
 | `app.ts` | The data module. Empty here — all data lives in the view's persisted state, so there are no external sources and `grants = ''`. |
 | `app.json` | The manifest: name `Sourdough`, bundle id `io.teamflag.sourdough`, hosts `web`, `ios`, `macos`. |
 

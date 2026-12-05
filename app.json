@@ -1,6 +1,8 @@
 {
   "host": {
-    "web": {},
+    "web": {
+      "base": "/sourdough/"
+    },
     "ios": {
       "minimumOS": "17.0",
       "deviceFamily": [

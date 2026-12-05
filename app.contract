@@ -1,16 +1,38 @@
-use SummaryCard from "exact:content"
-
 // Sourdough: a baker's percentage calculator. Total flour is 100%; every other
 // ingredient is a percent of it. Change the total flour and every gram rescales;
 // change an ingredient's percent or gram and the other converts. Values are
-// remembered across launches. Layout and names are CSS; colours, surfaces and
-// type are left to the platform, so dark mode comes free.
+// remembered across launches. The dark brand (Bricolage Grotesque + Figtree,
+// #12100E page, #1C1916 cards) lives in app.forma; the fonts are bundled in
+// assets/fonts. Calculation logic is unchanged from the shipped app: flour
+// defaults to 400 g, the slider runs 0–1500 g in steps of 10, and percents and
+// grams round to one decimal on commit.
+
+font "Bricolage Grotesque"
+  500 = "assets/fonts/BricolageGrotesque-Medium.ttf"
+  700 = "assets/fonts/BricolageGrotesque-Bold.ttf"
+
+font "Figtree"
+  400 = "assets/fonts/Figtree-Regular.ttf"
+  500 = "assets/fonts/Figtree-Medium.ttf"
+  600 = "assets/fonts/Figtree-SemiBold.ttf"
 
 fn gramOf(pct: number, total: number): number = round(pct / 100 * total * 10) / 10
 fn pctOf(gram: number, total: number): number = round(gram / total * 100 * 10) / 10
 
 routes nav
   home "/"
+
+style Card
+  background-color="var(--color-card)"
+  border-radius=20
+  padding=20
+
+style Field
+  position="relative"
+  height=48
+  border="1px solid var(--color-input-border)"
+  border-radius=12
+  background-color="var(--color-page)"
 
 component Sourdough
   state totalGram = 400 persist
@@ -27,6 +49,11 @@ component Sourdough
   state saltPct = 3 persist
   state saltPctText = "3" persist
   state saltGramText = "12" persist
+
+  // The flour that is not whole wheat, and the dough those parts sum to.
+  derive restPct = max(0, 100 - wwPct)
+  derive restGrams = gramOf(restPct, totalGram)
+  derive doughGrams = restGrams + gramOf(wwPct, totalGram) + gramOf(waterPct, totalGram) + gramOf(starterPct, totalGram) + gramOf(saltPct, totalGram)
 
   // Changing total flour rescales every ingredient gram from its held percent.
   action setTotal(g: number)
@@ -51,6 +78,33 @@ component Sourdough
 
   action editTotalText(v: string)
     totalText = v
+
+  // The step buttons move total flour by 10 g, never below zero.
+  action stepTotal(delta: number)
+    let g = max(0, totalGram + delta)
+    totalGram = g
+    totalText = `${g}`
+    wwGramText = `${gramOf(wwPct, g)}`
+    waterGramText = `${gramOf(waterPct, g)}`
+    starterGramText = `${gramOf(starterPct, g)}`
+    saltGramText = `${gramOf(saltPct, g)}`
+
+  // Reset restores the shipped defaults.
+  action reset
+    totalGram = 400
+    totalText = "400"
+    wwPct = 15
+    wwPctText = "15"
+    wwGramText = "60"
+    waterPct = 75
+    waterPctText = "75"
+    waterGramText = "300"
+    starterPct = 15
+    starterPctText = "15"
+    starterGramText = "60"
+    saltPct = 3
+    saltPctText = "3"
+    saltGramText = "12"
 
   action commitWwPct(v: string)
     let p = match parseNumber(v) { case some(n) => n, case none => -1 }
@@ -141,38 +195,96 @@ component Sourdough
     saltGramText = v
 
   view
-    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%"
+    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%" background-color="var(--color-page)" color="var(--color-text)" font-family="var(--font-body)" font-variant-numeric="tabular-nums" color-scheme="dark"
       for e in stack(nav) key=e.id
         if e.name == "home"
           column navigationKey=`${e.id}` navigationScroll="content" position="absolute" inset=0
             header display="flex" align-items="center" padding="8px 16px"
-              text "Sourdough" role="heading" aria-level=1 flex=1
-            scroll id="content" flex=1 min-height=0 padding=16
-              // Focal card: total flour is the base (100%), everything else derives from it.
-              section display="flex" flex-direction="column" background-color="-exact-secondary-background" border-radius=16 padding=20 gap=12
-                SummaryCard(label="Total flour", value=`${totalText}g`, detail="100% — flour base", progress=some(min(1, totalGram / 1000)), symbol=some("symbol:chart"))
-                row gap=8 align-items="center"
-                  input type="range" min=0 max=1500 step=10 value=totalGram input=setTotal testId="total-slider" aria-label="Total flour grams" flex=1 min-width=0
-                row gap=8 align-items="center"
-                  input value=totalText input=editTotalText change=commitTotal inputmode="decimal" placeholder="g" testId="total-gram" flex=1 min-width=0 text-align="end" flex-basis="6rem"
-              // Ingredients: each is a percent of total flour, shown beside its gram weight.
-              list appearance="auto" listStyle="inset-grouped" gap=8
-                section
-                  header
-                    text "Ingredients" role="heading" aria-level=2
-                  row gap=12 align-items="center" padding="12px 16px"
-                    text "Whole wheat flour" flex=1 min-width=0
-                    input value=wwPctText input=editWwPctText change=commitWwPct inputmode="decimal" placeholder="%" testId="ww-pct" flex-basis="5rem" min-width=0 text-align="end"
-                    input value=wwGramText input=editWwGramText change=commitWwGram inputmode="decimal" placeholder="g" testId="ww-gram" flex-basis="5rem" min-width=0 text-align="end"
-                  row gap=12 align-items="center" padding="12px 16px"
-                    text "Water" flex=1 min-width=0
-                    input value=waterPctText input=editWaterPctText change=commitWaterPct inputmode="decimal" placeholder="%" testId="water-pct" flex-basis="5rem" min-width=0 text-align="end"
-                    input value=waterGramText input=editWaterGramText change=commitWaterGram inputmode="decimal" placeholder="g" testId="water-gram" flex-basis="5rem" min-width=0 text-align="end"
-                  row gap=12 align-items="center" padding="12px 16px"
-                    text "Starter" flex=1 min-width=0
-                    input value=starterPctText input=editStarterPctText change=commitStarterPct inputmode="decimal" placeholder="%" testId="starter-pct" flex-basis="5rem" min-width=0 text-align="end"
-                    input value=starterGramText input=editStarterGramText change=commitStarterGram inputmode="decimal" placeholder="g" testId="starter-gram" flex-basis="5rem" min-width=0 text-align="end"
-                  row gap=12 align-items="center" padding="12px 16px"
-                    text "Salt" flex=1 min-width=0
-                    input value=saltPctText input=editSaltPctText change=commitSaltPct inputmode="decimal" placeholder="%" testId="salt-pct" flex-basis="5rem" min-width=0 text-align="end"
-                    input value=saltGramText input=editSaltGramText change=commitSaltGram inputmode="decimal" placeholder="g" testId="salt-gram" flex-basis="5rem" min-width=0 text-align="end"
+              row max-width=920 margin="0 auto" flex=1 min-width=0 align-items="center" justify-content="space-between" gap=12
+                text "Sourdough" role="heading" aria-level=1 font-family="var(--font-display)" font-size=32 font-weight=700 letter-spacing="-0.02em" flex=1 min-width=0
+                button press=reset testId="reset" aria-label="Reset calculator" min-height=44 padding="0 16px" border-radius=22 border="1px solid var(--color-reset-border)" background-color="transparent" color="var(--color-text-secondary)" font-size=15 font-weight=500
+                  text "Reset"
+            scroll id="content" flex=1 min-height=0 padding="24px 16px 40px"
+              column max-width=920 margin="0 auto" gap=20
+                row flex-wrap="wrap" gap=20 align-items="flex-start"
+                  column flex-grow=1 flex-shrink=1 flex-basis=320 min-width=0 gap=20
+                    section class=Card display="flex" flex-direction="column" gap=14
+                      text "Total flour" font-size=15 font-weight=600 color="var(--color-muted)"
+                      row align-items="center" justify-content="space-between" gap=8
+                        button press=stepTotal(-10) testId="step-less" aria-label="Decrease flour by 10 grams" width=48 height=48 flex-shrink=0 border-radius=24 border="none" background-color="var(--color-step-bg)" color="var(--color-text)" font-size=26
+                          text "−"
+                        input value=totalText input=editTotalText change=commitTotal inputmode="decimal" aria-label="Total flour in grams" testId="total-gram" width=160 border="none" border-bottom="2px solid var(--color-input-border)" border-radius=0 background-color="transparent" color="var(--color-text)" text-align="center" font-family="var(--font-display)" font-size=64 font-weight=700 line-height=1 padding="0 2px 2px"
+                        button press=stepTotal(10) testId="step-more" aria-label="Increase flour by 10 grams" width=48 height=48 flex-shrink=0 border-radius=24 border="none" background-color="var(--color-step-bg)" color="var(--color-text)" font-size=26
+                          text "+"
+                      input type="range" min=0 max=1500 step=10 value=totalGram input=setTotal testId="total-slider" aria-label="Total flour grams" flex=1 min-width=0 accent-color="var(--color-accent)" height=44 cursor="pointer" margin=0
+                      row justify-content="space-between" font-size=13 color="var(--color-muted)" margin-top=-10
+                        text "0 g"
+                        text "1500 g"
+                    section class=Card display="flex" flex-direction="column" gap=12
+                      row justify-content="space-between" align-items="baseline" gap=12
+                        text "Total dough" font-size=15 font-weight=600 color="var(--color-muted)"
+                        text `${doughGrams} g` testId="total-dough" font-family="var(--font-display)" font-size=32 font-weight=700
+                      row aria-hidden="true" testId="dough-bar" height=14 border-radius=7 overflow="hidden" gap=2
+                        view flex-grow=(restGrams) flex-basis=0 background-color="var(--color-part-rest)"
+                        view flex-grow=(gramOf(wwPct, totalGram)) flex-basis=0 background-color="var(--color-part-wheat)"
+                        view flex-grow=(gramOf(waterPct, totalGram)) flex-basis=0 background-color="var(--color-part-water)"
+                        view flex-grow=(gramOf(starterPct, totalGram)) flex-basis=0 background-color="var(--color-part-starter)"
+                        view flex-grow=(gramOf(saltPct, totalGram)) flex-basis=0 background-color="var(--color-part-salt)"
+                      row flex-wrap="wrap" gap="6px 14px" font-size=13 color="var(--color-text-secondary)"
+                        row align-items="center" gap=6
+                          view width=10 height=10 border-radius=3 background-color="var(--color-part-rest)"
+                          text "Remaining flour"
+                        row align-items="center" gap=6
+                          view width=10 height=10 border-radius=3 background-color="var(--color-part-wheat)"
+                          text "Whole wheat flour"
+                        row align-items="center" gap=6
+                          view width=10 height=10 border-radius=3 background-color="var(--color-part-water)"
+                          text "Water"
+                        row align-items="center" gap=6
+                          view width=10 height=10 border-radius=3 background-color="var(--color-part-starter)"
+                          text "Starter"
+                        row align-items="center" gap=6
+                          view width=10 height=10 border-radius=3 background-color="var(--color-part-salt)"
+                          text "Salt"
+                  section class=Card flex-grow=1 flex-shrink=1 flex-basis=340 min-width=0 padding="20px 14px 8px"
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="end" padding-bottom=8 border-bottom="1px solid var(--color-divider)"
+                      text "Ingredients" role="heading" aria-level=2 font-family="var(--font-display)" font-size=20 font-weight=700
+                      text "Baker's %" font-size=13 color="var(--color-muted)" text-align="right" padding-right=10
+                      text "Weight" font-size=13 color="var(--color-muted)" text-align="right" padding-right=10
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="center" min-height=68 border-bottom="1px solid var(--color-divider)"
+                      text "Remaining flour" font-size=16 color="var(--color-text-secondary)"
+                      text `${restPct}%` testId="rest-pct" font-size=18 color="var(--color-muted)" text-align="right" padding-right=11
+                      text `${restGrams} g` testId="rest-grams" font-size=20 font-weight=600 text-align="right" padding-right=11
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="center" min-height=68 border-bottom="1px solid var(--color-divider)"
+                      text "Whole wheat flour" font-size=16
+                      view class=Field
+                        input value=wwPctText input=editWwPctText change=commitWwPct inputmode="decimal" aria-label="Whole wheat flour baker's percentage" testId="ww-pct" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "%" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                      view class=Field
+                        input value=wwGramText input=editWwGramText change=commitWwGram inputmode="decimal" aria-label="Whole wheat flour weight in grams" testId="ww-gram" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "g" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="center" min-height=68 border-bottom="1px solid var(--color-divider)"
+                      text "Water" font-size=16
+                      view class=Field
+                        input value=waterPctText input=editWaterPctText change=commitWaterPct inputmode="decimal" aria-label="Water baker's percentage" testId="water-pct" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "%" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                      view class=Field
+                        input value=waterGramText input=editWaterGramText change=commitWaterGram inputmode="decimal" aria-label="Water weight in grams" testId="water-gram" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "g" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="center" min-height=68 border-bottom="1px solid var(--color-divider)"
+                      text "Starter" font-size=16
+                      view class=Field
+                        input value=starterPctText input=editStarterPctText change=commitStarterPct inputmode="decimal" aria-label="Starter baker's percentage" testId="starter-pct" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "%" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                      view class=Field
+                        input value=starterGramText input=editStarterGramText change=commitStarterGram inputmode="decimal" aria-label="Starter weight in grams" testId="starter-gram" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "g" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                    view display="grid" grid-template-columns="minmax(0, 1fr) 92px 104px" gap=8 align-items="center" min-height=68 border-bottom="1px solid var(--color-divider)"
+                      text "Salt" font-size=16
+                      view class=Field
+                        input value=saltPctText input=editSaltPctText change=commitSaltPct inputmode="decimal" aria-label="Salt baker's percentage" testId="salt-pct" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "%" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                      view class=Field
+                        input value=saltGramText input=editSaltGramText change=commitSaltGram inputmode="decimal" aria-label="Salt weight in grams" testId="salt-gram" width="100%" height="100%" box-sizing="border-box" border="none" background-color="transparent" color="var(--color-text)" text-align="right" font-size=18 padding="0 24px 0 10px"
+                        text "g" position="absolute" right=10 top=0 line-height="48px" font-size=14 color="var(--color-muted)"
+                    text "Percentages are of total flour. Edit either column and the other follows." font-size=13 line-height=1.5 color="var(--color-muted)" padding="14px 6px"

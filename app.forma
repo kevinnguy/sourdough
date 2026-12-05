@@ -1,0 +1,21 @@
+forma app
+
+theme
+  color-page = #12100E  scheme=fixed
+  color-card = #1C1916  scheme=fixed
+  color-divider = #332E28  scheme=fixed
+  color-text = #F4EFE8  scheme=fixed
+  color-muted = #ABA297  scheme=fixed
+  color-text-secondary = #D8D0C5  scheme=fixed
+  color-input-border = #6B635A  scheme=fixed
+  color-accent = #E8A951  scheme=fixed
+  color-focus-ring = #F5C57E  scheme=fixed
+  color-reset-border = #4A433B  scheme=fixed
+  color-step-bg = #2C2721  scheme=fixed
+  color-part-rest = #8C7A66  scheme=fixed
+  color-part-wheat = #B9813F  scheme=fixed
+  color-part-water = #6FA8DC  scheme=fixed
+  color-part-starter = #F2D38B  scheme=fixed
+  color-part-salt = #FFFFFF  scheme=fixed
+  font-display = "Bricolage Grotesque", system-ui, sans-serif
+  font-body = "Figtree", system-ui, sans-serif
